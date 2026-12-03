@@ -42,5 +42,21 @@ namespace OpenSpeed.Classic.UnitTests.Physics
         [TestCase(37)]
         public void GivenInvalidRouteBytes_WhenDecoding_ThenTheInputIsRejected(int size)
             => Assert.That(() => new PhysicsRoute(new byte[size]), Throws.TypeOf<InvalidDataException>());
+
+        [Test]
+        public void GivenAnUnsignedBoundaryWord_WhenReading_ThenTheMagnitudeIsPreserved()
+        {
+            byte[] bytes = new byte[PhysicsRoute.RecordSize];
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x1A), 0x8000);
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(0x1C), 0xFFFF);
+            PhysicsRoute route = new(bytes);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(route.ReadWord(0, 0x1A), Is.EqualTo(-0x8000));
+                Assert.That(route.ReadUnsignedWord(0, 0x1A), Is.EqualTo(0x8000));
+                Assert.That(route.ReadUnsignedWord(0, 0x1C), Is.EqualTo(0xFFFF));
+            });
+        }
     }
 }

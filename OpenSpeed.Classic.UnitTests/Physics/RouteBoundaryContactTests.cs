@@ -323,6 +323,46 @@ namespace OpenSpeed.Classic.UnitTests.Physics
         }
 
         [Test]
+        public void GivenAWideUnsignedLeftBoundary_WhenTheCarIsCentred_ThenNoCrossingIsReported()
+        {
+            CarMemory car = BuildCar(lateral: 0, velocity: 0);
+            PhysicsRoute route = BuildRouteWithBoundary(0x8000, 0x8000);
+            RouteBoundaryContact.Environment environment = new();
+
+            int sign = RouteBoundaryContact.Resolve(car, route, environment);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(sign, Is.Zero);
+                Assert.That(environment.BoundarySurface, Is.Zero);
+            });
+        }
+
+        [Test]
+        public void GivenAWideUnsignedRightBoundary_WhenTheCarIsCentred_ThenNoCrossingIsReported()
+        {
+            CarMemory car = BuildCar(lateral: 0, velocity: 0);
+            PhysicsRoute route = BuildRouteWithBoundary(0x8000, 0x8000);
+            RouteBoundaryContact.Environment environment = new();
+
+            int sign = RouteBoundaryContact.Resolve(car, route, environment);
+
+            Assert.That(sign, Is.Zero);
+        }
+
+        [Test]
+        public void GivenAWideUnsignedBoundary_WhenTheCarLeavesTheCorridor_ThenTheCrossingIsReported()
+        {
+            CarMemory car = BuildCar(lateral: 0x820000, velocity: 0);
+            PhysicsRoute route = BuildRouteWithBoundary(0x8000, 0x8000);
+            RouteBoundaryContact.Environment environment = new();
+
+            int sign = RouteBoundaryContact.Resolve(car, route, environment);
+
+            Assert.That(sign, Is.EqualTo(1));
+        }
+
+        [Test]
         public void GivenTheSupportOffset_WhenCrossing_ThenTheProjectionIsStored()
         {
             CarMemory car = BuildCar(NeighbouringLateral, velocity: 0);
@@ -379,6 +419,23 @@ namespace OpenSpeed.Classic.UnitTests.Physics
                 bytes[offset + 0x1E] = (byte)definitions;
                 BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(offset + 0x1A), Boundary);
                 BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(offset + 0x1C), Boundary);
+            }
+
+            return new PhysicsRoute(bytes);
+        }
+
+        private static PhysicsRoute BuildRouteWithBoundary(int left, int right)
+        {
+            byte[] bytes = new byte[PhysicsRoute.RecordSize * 2];
+
+            for (int index = 0; index < 2; index += 1)
+            {
+                int offset = index * PhysicsRoute.RecordSize;
+                bytes[offset + 0x12] = 127;
+                bytes[offset + 0x0C + 1] = 127;
+                bytes[offset + 0x1E] = (byte)DefinitionByte;
+                BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(offset + 0x1A), (ushort)left);
+                BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(offset + 0x1C), (ushort)right);
             }
 
             return new PhysicsRoute(bytes);

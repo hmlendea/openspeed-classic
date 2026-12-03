@@ -137,7 +137,7 @@ namespace OpenSpeed.Classic.Physics
 
             /// <summary>
             /// Glancing response invoked with the car, the signed doubled penetration depth, and the
-            /// record's contact normal. It owns the translation, orientation, and angular impulse
+            /// record's contact direction. It owns the translation, orientation, and angular impulse
             /// applied along the boundary.
             /// </summary>
             public Action<CarMemory, int, FixedVector>? ApplyGlance { get; set; }
@@ -166,7 +166,7 @@ namespace OpenSpeed.Classic.Physics
             int boundarySurface = environment.BoundarySurface;
             int sign = 0;
             int penetration = 0;
-            int ascendingLimit = unchecked(support - (route.ReadWord(routeIndex, LeftBoundaryOffset) << BoundaryShift) + BoundaryMargin);
+            int ascendingLimit = unchecked(support - (route.ReadUnsignedWord(routeIndex, LeftBoundaryOffset) << BoundaryShift) + BoundaryMargin);
 
             if (ascendingLimit > car[SupportProjectionOffset])
             {
@@ -180,7 +180,7 @@ namespace OpenSpeed.Classic.Physics
                 }
             }
 
-            int descendingLimit = unchecked((route.ReadWord(routeIndex, RightBoundaryOffset) << BoundaryShift) - support - BoundaryMargin);
+            int descendingLimit = unchecked((route.ReadUnsignedWord(routeIndex, RightBoundaryOffset) << BoundaryShift) - support - BoundaryMargin);
 
             if (descendingLimit < car[SupportProjectionOffset])
             {

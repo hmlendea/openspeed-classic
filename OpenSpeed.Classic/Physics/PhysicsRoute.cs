@@ -28,6 +28,9 @@ namespace OpenSpeed.Classic.Physics
         public short ReadWord(int record, int offset)
             => BinaryPrimitives.ReadInt16LittleEndian(records.AsSpan(record * RecordSize + offset, sizeof(short)));
 
+        public ushort ReadUnsignedWord(int record, int offset)
+            => BinaryPrimitives.ReadUInt16LittleEndian(records.AsSpan(record * RecordSize + offset, sizeof(ushort)));
+
         public int ReadVectorComponent(int record, int offset)
             => unchecked((sbyte)records[record * RecordSize + offset]) << 9;
 

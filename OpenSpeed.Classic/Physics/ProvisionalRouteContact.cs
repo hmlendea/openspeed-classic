@@ -97,8 +97,8 @@ namespace OpenSpeed.Classic.Physics
         {
             FixedVector relative = FixedVectors.Subtract(FixedVectors.Read(car, 0x9C), reference);
             int lateral = FixedVectors.Dot(relative, right);
-            int leftLimit = Math.Max(0, InterpolateScalar(route.ReadWord(index, 0x1A) << 8, route.ReadWord(next, 0x1A) << 8, fraction) - HalfCarWidth);
-            int rightLimit = Math.Max(0, InterpolateScalar(route.ReadWord(index, 0x1C) << 8, route.ReadWord(next, 0x1C) << 8, fraction) - HalfCarWidth);
+            int leftLimit = Math.Max(0, InterpolateScalar(route.ReadUnsignedWord(index, 0x1A) << 8, route.ReadUnsignedWord(next, 0x1A) << 8, fraction) - HalfCarWidth);
+            int rightLimit = Math.Max(0, InterpolateScalar(route.ReadUnsignedWord(index, 0x1C) << 8, route.ReadUnsignedWord(next, 0x1C) << 8, fraction) - HalfCarWidth);
             int bounded = Math.Clamp(lateral, -leftLimit, rightLimit);
 
             if (bounded == lateral)
