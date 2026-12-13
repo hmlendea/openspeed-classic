@@ -7,7 +7,7 @@ namespace OpenSpeed.Classic.Physics
     {
         private readonly byte[] storage = new byte[SizeInBytes];
 
-        public static int SizeInBytes => 0x600;
+        public static int SizeInBytes => 0x700;
 
         public int this[int offset]
         {

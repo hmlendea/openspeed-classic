@@ -127,6 +127,18 @@ namespace OpenSpeed.Classic.Physics
         private static readonly int[] contactStateB =
             [0x1999, 0x10000, 0x4CCC, 0x4CCC, 0x8000, 0, 0, 0x10000, 0x28000, 0x30000, 0x40000, 0x10000];
         private static readonly int[] orthonormalisationCoefficients = [0x4000, -0x2000, 0x1800, -0x1400];
+        private static readonly int[] runtimeSpeedLimits =
+        [
+            0x9999, 0x20, 0xB333, 0x20, 0xB333, 0x20, 0xB333, 0x1A,
+            0x10000, 0x20, 0xB333, 0x2D, 0x3333, 0x1A, 0xC000, 0x2D,
+            0x1999, 0x20, 0xB333, 0x20, 0xB333, 0x2D, 0x9999, 0x41,
+            0xCCCC, 0x41, 0xCCCC, 0x20, 0x3333
+        ];
+        private static readonly int[] surfaceSpeedLimits =
+        [
+            0, 0, 0x10000, 0x18000, 0x9999, 0x13333, 0, 0x8000,
+            0, 0x4CCC, 0x8000, 0x10000, 0xCCCC, 0x13333, 0, 0x13333
+        ];
 
         public static int EngineTargetScalar => 0x10000;
         public static int GravityThirdSign => 1;
@@ -153,6 +165,10 @@ namespace OpenSpeed.Classic.Physics
         public static ReadOnlySpan<int> ContactStateB => contactStateB;
 
         public static ReadOnlySpan<int> OrthonormalisationCoefficients => orthonormalisationCoefficients;
+
+        public static ReadOnlySpan<int> RuntimeSpeedLimits => runtimeSpeedLimits;
+
+        public static ReadOnlySpan<int> SurfaceSpeedLimits => surfaceSpeedLimits;
 
         public static int GlobalMode { get; set; } = 0;
 

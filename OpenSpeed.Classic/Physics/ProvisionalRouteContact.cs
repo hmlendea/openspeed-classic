@@ -82,6 +82,9 @@ namespace OpenSpeed.Classic.Physics
         private static void AlignToSurface(CarMemory car, FixedVector normal)
         {
             FixedVector forward = FixedVectors.Read(car, 0xDC);
+            int normalProjection = FixedVectors.Dot(forward, normal);
+            forward = FixedVectors.Subtract(forward, FixedVectors.Scale(normal, normalProjection));
+            FixedVectors.NormaliseBasisVector(forward);
             FixedVector right = FixedVectors.Cross(normal, forward);
             FixedVectors.NormaliseBasisVector(right);
             forward = FixedVectors.Cross(right, normal);
