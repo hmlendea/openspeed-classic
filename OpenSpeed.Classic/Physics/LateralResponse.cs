@@ -50,19 +50,17 @@ namespace OpenSpeed.Classic.Physics
             int response = X86Math.MultiplyQ16(scale, car[0x2AC]);
             int bound = PhysicsTables.LateralResponseBound;
 
-            // The quarter branch requires the response to be inside the signed bounds and the
-            // mode to be nonzero; the source falls through to the full addition otherwise.
-            bool withinBounds = context.Mode != 0 &&
-                response <= bound && response >= unchecked(-bound);
+            // The source leaves the force untouched while the signed response is inside the
+            // configured bound in nonzero mode; only an out-of-bounds response adds the scale.
+            bool isWithinBounds = response <= bound && response >= unchecked(-bound);
+            bool isBoundedMode = context.Mode != 0;
 
-            if (withinBounds)
+            if (isBoundedMode && isWithinBounds)
             {
-                car[0x2AC] = unchecked(car[0x2AC] + X86Math.TruncatePowerOfTwo(scale, 2));
+                return;
             }
-            else
-            {
-                car[0x2AC] = unchecked(car[0x2AC] + scale);
-            }
+
+            car[0x2AC] = unchecked(car[0x2AC] + scale);
         }
     }
 }

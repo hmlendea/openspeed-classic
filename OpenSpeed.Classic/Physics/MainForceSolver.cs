@@ -79,7 +79,6 @@ namespace OpenSpeed.Classic.Physics
             int angularForce = X86Math.MultiplyQ16(unchecked(front[0x1C] - rear[0x1C]), descriptor[0x1D0]);
             angularForce = LimitAngularForce(car, descriptor, angularForce);
             int damping = CalculateAngularDamping(car, descriptor);
-            SurfaceResponse.ApplyGravityResponse(car, context, isAlternate);
             LateralResponse.Apply(car, context, isAlternate);
             IntegrateForces(car, basis, angularForce, damping);
             ApplyNeutralDamping(car, context);

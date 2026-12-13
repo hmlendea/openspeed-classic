@@ -107,7 +107,7 @@ namespace OpenSpeed.Classic.UnitTests.Physics
         }
 
         [Test]
-        public void GivenAnInBoundsResponseInBoundedMode_WhenApplying_ThenOnlyAQuarterOfTheScaledValueIsAdded()
+        public void GivenAnInBoundsResponseInBoundedMode_WhenApplying_ThenTheLocalForceIsUntouched()
         {
             CarMemory car = new();
             car.WriteByte(0x2D8, 0x0A);
@@ -118,11 +118,7 @@ namespace OpenSpeed.Classic.UnitTests.Physics
 
             LateralResponse.Apply(car, context, false);
 
-            // The projection is q16(0x10000, 0xFFF60000) = 0xFFF60000, and the local force of
-            // 0x100 makes the response -0x1000, which is inside the 0x1999 bound. The source then
-            // adds a quarter of the scaled projection rather than the projection multiplied by
-            // the local force, so the local force moves by exactly -0x28000.
-            Assert.That(car[0x2AC], Is.EqualTo(unchecked(0x100 - 0x28000)));
+            Assert.That(car[0x2AC], Is.EqualTo(0x100));
         }
 
         [Test]
