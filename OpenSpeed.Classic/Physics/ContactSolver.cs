@@ -40,9 +40,13 @@ namespace OpenSpeed.Classic.Physics
 
             int angular = CalculateAngularResponse(record);
             int force = CalculateLateralForce(car, record, context, angular);
-            record[0x1C] = unchecked(force + X86Math.TruncatePowerOfTwo(X86Math.Abs(context.GravityFirst), 1));
+            record[0x1C] = unchecked(force + X86Math.TruncatePowerOfTwo(context.GravityFirst, 1));
 
-            if (unchecked(X86Math.Abs(record[0x10]) + X86Math.Abs(record[0x18])) < 0x200000)
+            // The front record skips the magnitude clamp at high slip extent; the rear
+            // record always applies it.
+            bool extentExceedsGate = unchecked(X86Math.Abs(record[0x10]) + X86Math.Abs(record[0x18])) >= 0x200000;
+
+            if (record[0x28] == 0 || !extentExceedsGate)
             {
                 record[0x1C] = SignedMagnitudeClamp(record[0x1C], record[0x10]);
             }

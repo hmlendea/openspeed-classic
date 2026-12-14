@@ -7,8 +7,9 @@ namespace OpenSpeed.Classic.Physics
     /// <c>+0x2AC</c>. The routine forms the basis projection of the constant <c>0xFFF60000</c>
     /// through the primary basis row <c>+0xDC..+0xE4</c>, optionally divides it by eight when the
     /// caller passes a nonzero mask, scales it by <c>+0x94</c>, multiplies it by the current local
-    /// force, and then adds either a quarter of the scaled value or the whole scaled value to
-    /// <c>+0x2AC</c>.
+    /// force, and then branches on the signed bounds: above the bound, or in unbounded mode, the
+    /// whole scaled value is added; inside the bound in bounded mode nothing is added; below the
+    /// negated bound a quarter of the scaled value is added.
     /// </summary>
     public static class LateralResponse
     {
@@ -30,7 +31,7 @@ namespace OpenSpeed.Classic.Physics
 
             if ((car.ReadByte(0x1F4) & 0x10) != 0 ||
                 (car.ReadByte(0x1F4) & 0x40) != 0 ||
-                car.ReadByte(0x2D8) < 0x0A)
+                car.ReadByte(0x2D8) >= 0x0A)
             {
                 return;
             }
@@ -50,17 +51,22 @@ namespace OpenSpeed.Classic.Physics
             int response = X86Math.MultiplyQ16(scale, car[0x2AC]);
             int bound = PhysicsTables.LateralResponseBound;
 
-            // The source leaves the force untouched while the signed response is inside the
-            // configured bound in nonzero mode; only an out-of-bounds response adds the scale.
-            bool isWithinBounds = response <= bound && response >= unchecked(-bound);
-            bool isBoundedMode = context.Mode != 0;
+            // The source compares the response against the signed bound in branch order: above
+            // the bound, or in unbounded mode, the whole scale is added; inside the bound in
+            // bounded mode nothing is added; below the negated bound a quarter is added.
+            if (response > bound || context.Mode == 0)
+            {
+                car[0x2AC] = unchecked(car[0x2AC] + scale);
 
-            if (isBoundedMode && isWithinBounds)
+                return;
+            }
+
+            if (response >= unchecked(-bound))
             {
                 return;
             }
 
-            car[0x2AC] = unchecked(car[0x2AC] + scale);
+            car[0x2AC] = unchecked(car[0x2AC] + X86Math.TruncatePowerOfTwo(scale, 2));
         }
     }
 }

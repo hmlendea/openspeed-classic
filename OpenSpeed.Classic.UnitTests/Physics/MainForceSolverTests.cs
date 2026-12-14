@@ -81,7 +81,7 @@ namespace OpenSpeed.Classic.UnitTests.Physics
         {
             CarMemory car = new();
             car[0x1F4] = 0;
-            car.WriteByte(0x2D8, 0x0A);
+            car.WriteByte(0x2D8, 0);
             car[0x94] = X86Math.One;
             car[0x2AC] = X86Math.One;
             car[0xE0] = X86Math.One;
@@ -98,7 +98,7 @@ namespace OpenSpeed.Classic.UnitTests.Physics
         {
             CarMemory car = new();
             car[0x1F4] = flag;
-            car.WriteByte(0x2D8, 0x0A);
+            car.WriteByte(0x2D8, 0);
             car[0x2AC] = 0x1234;
 
             LateralResponse.Apply(car, new PhysicsContext { Mode = 1 }, true);
@@ -110,7 +110,7 @@ namespace OpenSpeed.Classic.UnitTests.Physics
         public void GivenAnInBoundsResponseInBoundedMode_WhenApplying_ThenTheLocalForceIsUntouched()
         {
             CarMemory car = new();
-            car.WriteByte(0x2D8, 0x0A);
+            car.WriteByte(0x2D8, 0);
             car[0x94] = X86Math.One;
             car[0xE0] = X86Math.One;
             car[0x2AC] = 0x100;
@@ -122,10 +122,10 @@ namespace OpenSpeed.Classic.UnitTests.Physics
         }
 
         [Test]
-        public void GivenAnOutOfBoundsResponse_WhenApplying_ThenTheWholeScaledValueIsAdded()
+        public void GivenABelowBoundsResponseInBoundedMode_WhenApplying_ThenAQuarterOfTheScaledValueIsAdded()
         {
             CarMemory car = new();
-            car.WriteByte(0x2D8, 0x0A);
+            car.WriteByte(0x2D8, 0);
             car[0x94] = X86Math.One;
             car[0xE0] = X86Math.One;
             car[0x2AC] = 0x2000;
@@ -133,14 +133,14 @@ namespace OpenSpeed.Classic.UnitTests.Physics
 
             LateralResponse.Apply(car, context, false);
 
-            Assert.That(car[0x2AC], Is.EqualTo(unchecked(0x2000 + ProjectionConstant)));
+            Assert.That(car[0x2AC], Is.EqualTo(unchecked(0x2000 + X86Math.TruncatePowerOfTwo(ProjectionConstant, 2))));
         }
 
         [Test]
-        public void GivenAnUnboundedMode_WhenApplying_ThenTheQuarterBranchIsSkipped()
+        public void GivenAnUnboundedMode_WhenApplying_ThenTheWholeScaledValueIsAdded()
         {
             CarMemory car = new();
-            car.WriteByte(0x2D8, 0x0A);
+            car.WriteByte(0x2D8, 0);
             car[0x94] = X86Math.One;
             car[0xE0] = X86Math.One;
             car[0x2AC] = 0x100;
@@ -153,11 +153,34 @@ namespace OpenSpeed.Classic.UnitTests.Physics
             Assert.That(car[0x2AC], Is.EqualTo(unchecked(0x100 + ProjectionConstant)));
         }
 
+        [TestCase(0x09, false)]
+        [TestCase(0x0A, true)]
+        public void GivenABrakeByteAtTheGateBoundary_WhenApplying_ThenOnlyValuesBelowTheGateProceed(int brake, bool isSuppressed)
+        {
+            CarMemory car = new();
+            car[0x1F4] = 0;
+            car.WriteByte(0x2D8, (byte)brake);
+            car[0x94] = X86Math.One;
+            car[0xE0] = X86Math.One;
+            car[0x2AC] = 0x100;
+
+            LateralResponse.Apply(car, new PhysicsContext { Mode = 0 }, false);
+
+            if (isSuppressed)
+            {
+                Assert.That(car[0x2AC], Is.EqualTo(0x100));
+            }
+            else
+            {
+                Assert.That(car[0x2AC], Is.EqualTo(unchecked(0x100 + ProjectionConstant)));
+            }
+        }
+
         [Test]
         public void GivenAConfiguredBound_WhenApplying_ThenTheConfiguredBoundSelectsTheBranch()
         {
             CarMemory car = new();
-            car.WriteByte(0x2D8, 0x0A);
+            car.WriteByte(0x2D8, 0);
             car[0x94] = X86Math.One;
             car[0xE0] = 0x8000;
             car[0x2AC] = 0x100;
@@ -170,9 +193,9 @@ namespace OpenSpeed.Classic.UnitTests.Physics
                 LateralResponse.Apply(car, context, false);
 
                 // The bound is compared against the response, not the scaled projection, so the
-                // narrowed configuration bound alone pushes this response out of range and
-                // selects the full addition.
-                Assert.That(car[0x2AC], Is.EqualTo(unchecked(0x100 + HalfProjectionConstant)));
+                // narrowed configuration bound alone pushes this response below the negated
+                // bound and selects the quarter addition.
+                Assert.That(car[0x2AC], Is.EqualTo(unchecked(0x100 + X86Math.TruncatePowerOfTwo(HalfProjectionConstant, 2))));
             }
             finally
             {
