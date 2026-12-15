@@ -1,0 +1,93 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "build",
+			"command": "dotnet",
+			"type": "process",
+			"args": [
+				"build",
+				"${workspaceFolder}/OpenSpeed.Classic/OpenSpeed.Classic.csproj",
+				"/property:GenerateFullPaths=true",
+				"/consoleloggerparameters:NoSummary;ForceNoAlign"
+			],
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "publish",
+			"command": "dotnet",
+			"type": "process",
+			"args": [
+				"publish",
+				"${workspaceFolder}/OpenSpeed.Classic/OpenSpeed.Classic.csproj",
+				"/property:GenerateFullPaths=true",
+				"/consoleloggerparameters:NoSummary;ForceNoAlign"
+			],
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "watch",
+			"command": "dotnet",
+			"type": "process",
+			"args": [
+				"watch",
+				"run",
+				"--project",
+				"${workspaceFolder}/OpenSpeed.Classic/OpenSpeed.Classic.csproj"
+			],
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "final status",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"status",
+				"--short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "inspect uncommitted changes",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"status",
+				"--short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "summarise diff",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"diff",
+				"--stat",
+				"--",
+				".vscode/tasks.json",
+				"OpenSpeed.Classic.UnitTests/Physics/PhysicsRouteTests.cs",
+				"OpenSpeed.Classic.UnitTests/Physics/RouteBoundaryContactTests.cs",
+				"OpenSpeed.Classic/Physics/PhysicsRoute.cs",
+				"OpenSpeed.Classic/Physics/ProvisionalRouteContact.cs",
+				"OpenSpeed.Classic/Physics/RouteBoundaryContact.cs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "show change counts",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"diff",
+				"--numstat",
+				"--no-ext-diff"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}
